@@ -1,6 +1,7 @@
 function WorkoutItem({ workout, onEdit, onDelete }) {
   return (
     <div className="workout-item">
+      
       <div className="workout-details">
         <h3>{workout.exercise}</h3>
 
@@ -44,14 +45,21 @@ function WorkoutItem({ workout, onEdit, onDelete }) {
       </div>
 
       <div className="workout-actions">
-        <button onClick={() => onEdit(workout)}>
+        <button
+          type="button"
+          onClick={() => onEdit(workout)}
+        >
           Edit
         </button>
 
-        <button onClick={() => onDelete(workout.id)}>
+        <button
+          type="button"
+          onClick={() => onDelete(workout.id)}
+        >
           Delete
         </button>
       </div>
+
     </div>
   );
 }

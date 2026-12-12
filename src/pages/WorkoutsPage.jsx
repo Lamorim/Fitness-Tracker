@@ -1,4 +1,4 @@
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   collection,
@@ -16,61 +16,55 @@ import { db } from "../firebase";
 import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
 
-
 function WorkoutsPage({ user }) {
- // Store Information on workout 
-    const [workouts, setWorkouts] = useState([]); 
+  // Store workout information
+  const [workouts, setWorkouts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-    const [loading, setLoading] = useState(null);
-    const [error, setError] = useState(false); 
+  // Track selected workout
+  const [selectedWorkout, setSelectedWorkout] = useState(null);
+  const [showForm, setShowForm] = useState(false);
 
- // Track the selected workout
-    const [selectedWorkout, setSelectedWorkout] = useState(null);
-    const [showForm, setShowForm] = useState(false);
+  // Load workouts belonging to the logged-in user
+  
+useEffect(() => {
+  if (!user?.uid) {
+    return;
+  }
 
-// Load workouts from user that logged in
+  const workoutsQuery = query(
+    collection(db, "workouts"),
+    where("userId", "==", user.uid)
+  );
 
-useEffect (() => {
-    if (!user?.uid) {
-      return;
+  const unsubscribe = onSnapshot(
+    workoutsQuery,
+    (snapshot) => {
+      const workoutData = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data(),
+      }));
+
+      // Sort workouts by date (newest first)
+      workoutData.sort((a, b) =>
+        (b.date || "").localeCompare(a.date || "")
+      );
+
+      setWorkouts(workoutData);
+      setLoading(false);
+    },
+    (error) => {
+      console.error("Error loading workouts:", error);
+      setError("Unable to load workouts.");
+      setLoading(false);
     }
+  );
 
-    const workoutsQuery = query(
-        collection(db, "workouts"),
-        where("userid", "==", user.uid)
-    );
- const unsubscribe = onSnapshot(
-      workoutsQuery,
-      (snapshot) => {
-        const workoutData = snapshot.docs.map((document) => ({
-          id: document.id,
-          ...document.data(),
-        }));
+  return () => unsubscribe();
+}, [user?.uid]);
 
-// show workouts by date
-
-
-// #region agent log
-fetch('http://127.0.0.1:7819/ingest/033cae60-e515-4319-8335-31f24c3677e8',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'6922db'},body:JSON.stringify({sessionId:'6922db',location:'WorkoutsPage.jsx:sort',message:'about to sort workouts',data:{count:workoutData.length,hasLocalCompare:typeof "".localCompare,hasLocaleCompare:typeof "".localeCompare},hypothesisId:'B',timestamp:Date.now()})}).catch(()=>{});
-// #endregion
-workoutData.sort((a, b) => 
-(b.date || "").localCompare(a.date || "") 
-); 
-  setWorkouts(workoutData);
-  setLoading(false);
-}, 
-
- (error) => {
-        console.error("Error loading workouts:", error);
-        setError("Unable to load workouts.");
-        setLoading(false);
-      }
-    );
-
-    return () => unsubscribe();
-  }, [user?.uid]);
-
-  // Open the form to add a workout
+  // Open form to add a workout
   const handleAddWorkout = () => {
     setSelectedWorkout(null);
     setShowForm(true);
@@ -83,12 +77,16 @@ workoutData.sort((a, b) =>
       setError("");
 
       if (selectedWorkout) {
-        // Update an existing workout
-        const workoutRef = doc(db, "workouts", selectedWorkout.id);
+        // Update existing workout
+        const workoutRef = doc(
+          db,
+          "workouts",
+          selectedWorkout.id
+        );
 
         await updateDoc(workoutRef, workoutData);
       } else {
-        // Create a new workout
+        // Create new workout
         await addDoc(collection(db, "workouts"), {
           ...workoutData,
           userId: user.uid,
@@ -104,7 +102,7 @@ workoutData.sort((a, b) =>
     }
   };
 
-  // Select a workout to edit
+  // Select workout to edit
   const handleEditWorkout = (workout) => {
     setSelectedWorkout(workout);
     setShowForm(true);
@@ -117,9 +115,7 @@ workoutData.sort((a, b) =>
       "Are you sure you want to delete this workout?"
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
       setError("");
@@ -127,7 +123,7 @@ workoutData.sort((a, b) =>
       await deleteDoc(doc(db, "workouts", workoutId));
     } catch (error) {
       console.error("Error deleting workout:", error);
-      setError("Unable to delete workout.");
+      setError("Unable to delete workout. Please try again.");
     }
   };
 

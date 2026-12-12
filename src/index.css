@@ -286,6 +286,8 @@ button:disabled {
   resize: vertical;
 }
 
+
+/* Form Layout */
 .form-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -298,15 +300,30 @@ button:disabled {
   margin-top: 20px;
 }
 
+.form-buttons button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.form-buttons button:hover {
+  background: #1d4ed8;
+}
+
 .form-buttons button:last-child {
   background: #e2e8f0;
-  color: #334155;
+  color: #1e293b;
 }
 
 .form-buttons button:last-child:hover {
   background: #cbd5e1;
 }
 
+/* Authentication */
 .auth-card form > button {
   width: 100%;
   background: #2563eb;
@@ -314,6 +331,11 @@ button:disabled {
   padding: 12px;
   border-radius: 7px;
   font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.auth-card form > button:hover {
+  background: #1d4ed8;
 }
 
 .auth-toggle {
@@ -330,23 +352,44 @@ button:disabled {
   margin-left: 5px;
 }
 
+.auth-toggle button:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
 
+/* Workout List */
 .workout-list {
   margin-top: 30px;
 }
 
 .workout-list h2 {
   margin-bottom: 18px;
+  color: #1e3a8a;
 }
 
+/* Individual Workout Card */
 .workout-item {
-  background: rgb(11, 1, 1);
-  border: 1px solid #1367d6;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-left: 5px solid #2563eb;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 15px;
+  color: #1e293b;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.workout-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.12);
+}
+
+/* Workout Details */
 .workout-details h3 {
   font-size: 18px;
   margin-bottom: 8px;
+  color: #1e3a8a;
 }
 
 .workout-details p {
@@ -355,11 +398,18 @@ button:disabled {
   font-size: 14px;
 }
 
+/* Workout Category */
 .workout-category {
-  background: #0a366f;
-  color: #dbdbdb;
+  display: inline-block;
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
+/* Workout Actions */
 .workout-actions {
   display: flex;
   gap: 8px;
@@ -368,18 +418,40 @@ button:disabled {
 .workout-actions button {
   padding: 8px 13px;
   border-radius: 6px;
-  background: #000307;
-  color: #d2d2d3;
-}
-
-.workout-actions button:last-child {
-  background: #082080;
+  background: #2563eb;
   color: #ffffff;
+  font-weight: 600;
+  transition: background 0.2s ease;
 }
 
 .workout-actions button:hover {
-  opacity: 0.8;
+  background: #1d4ed8;
 }
+
+.workout-actions button:last-child {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.workout-actions button:last-child:hover {
+  background: #cbd5e1;
+}
+
+/* Responsive Design */
+@media (max-width: 650px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .workout-item {
+    padding: 15px;
+  }
+
+  .workout-actions {
+    flex-wrap: wrap;
+  }
+}
+
 
 .empty-workouts {
   background: white;
